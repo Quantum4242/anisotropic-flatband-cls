@@ -1482,17 +1482,17 @@ local instance (d : ℕ) : IsProbabilityMeasure (haarD d) := by
   infer_instance
 
 private lemma circle_mode_integral (n : ℤ) :
-    (∫ x : AddCircle (1 : ℝ), AddCircle.fourier n x ∂haar1) =
+    (∫ x : AddCircle (1 : ℝ), _root_.fourier n x ∂haar1) =
       if n = 0 then 1 else 0 := by
-  have hh := congrFun (AddCircle.fourierCoeff_fourier (T := (1 : ℝ)) n) 0
+  have hh := congrFun (_root_.fourierCoeff_fourier (T := (1 : ℝ)) n) 0
   change (∫ x : AddCircle (1 : ℝ),
-    AddCircle.fourier (-(0 : ℤ)) x • AddCircle.fourier n x ∂haar1) = _ at hh
-  simpa only [neg_zero, AddCircle.fourier_zero, one_smul, Pi.single_apply, eq_comm] using hh
+    _root_.fourier (-(0 : ℤ)) x • _root_.fourier n x ∂haar1) = _ at hh
+  simpa only [neg_zero, _root_.fourier_zero, one_smul, Pi.single_apply, eq_comm] using hh
 
 private lemma mode_integral {d : ℕ} (b : Lat d) :
     (∫ k : Tor d, mFourier b k ∂haarD d) = if b = 0 then 1 else 0 := by
   classical
-  change (∫ k : Tor d, (∏ i : Fin d, AddCircle.fourier (b i) (k i)) ∂haarD d) = _
+  change (∫ k : Tor d, (∏ i : Fin d, _root_.fourier (b i) (k i)) ∂haarD d) = _
   unfold haarD
   rw [MeasureTheory.integral_fintype_prod_eq_prod]
   simp_rw [circle_mode_integral]
@@ -1510,7 +1510,7 @@ private lemma mode_integral {d : ℕ} (b : Lat d) :
 
 private lemma mode_norm {d : ℕ} (b : Lat d) (k : Tor d) :
     ‖mFourier b k‖ = 1 := by
-  simp only [mFourier, AddCircle.fourier_apply, ContinuousMap.coe_mk,
+  simp only [mFourier, _root_.fourier_apply, ContinuousMap.coe_mk,
     norm_prod, Circle.norm_coe, Finset.prod_const_one]
 
 #print axioms circle_mode_integral
@@ -1601,12 +1601,12 @@ noncomputable def phase {d : ℕ} (a : Lat d) (x : Fin d → ℝ) : ℝ :=
 lemma mFourier_lift_phase {d : ℕ} (a : Lat d) (x : Fin d → ℝ) :
     mFourier a (liftTorus x) = Complex.exp ((phase a x : ℂ) * Complex.I) := by
   classical
-  change (∏ i : Fin d, AddCircle.fourier (a i) (liftTorus x i)) = _
+  change (∏ i : Fin d, _root_.fourier (a i) (liftTorus x i)) = _
   calc
     _ = ∏ i : Fin d, Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (a i : ℂ) * (x i : ℂ) / 1) := by
       apply Finset.prod_congr rfl
       intro i hi
-      exact AddCircle.fourier_coe_apply
+      exact _root_.fourier_coe_apply
     _ = Complex.exp (∑ i : Fin d, 2 * (Real.pi : ℂ) * Complex.I * (a i : ℂ) * (x i : ℂ) / 1) :=
       (Complex.exp_sum Finset.univ _).symm
     _ = _ := by
