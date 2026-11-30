@@ -1,0 +1,56 @@
+name: Lean verification
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: true
+
+      - name: Verify complete single-file proof
+        shell: bash
+        run: |
+          set -euo pipefail
+          lean --version
+          lake env lean CLS35-online.lean 2>&1 | tee lean-audit.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          log = Path('lean-audit.log').read_text()
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          main = 'CLSRelease.connected_35_site_counterexample'
+          reports = re.findall(r"'([^'\n]+)'\s+depends on axioms:\s*\[([^\]]*)\]", log)
+          assert any(name == main for name, _ in reports), 'Missing main theorem audit'
+          for name, axioms in reports:
+              actual = {x.strip() for x in axioms.split(',') if x.strip()}
+              assert actual <= allowed, f'{name}: unexpected axioms {actual - allowed}'
+          assert 'sorryAx' not in log, 'sorryAx detected'
+          print(f'PASS: {len(reports)} axiom reports; main theorem audited.')
+          PY
+
+      - name: Build modular proof
+        shell: bash
+        run: lake build +CLS.Audit
+
+      - name: Upload audit log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-audit
+          path: lean-audit.log
+          if-no-files-found: ignore
