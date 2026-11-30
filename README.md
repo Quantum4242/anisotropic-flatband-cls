@@ -1,4 +1,5 @@
 # A 35-site real-space compact eigenstate in an anisotropic anti-PT lattice
+[![Lean verification](https://github.com/Quantum4242/anisotropic-flatband-cls/actions/workflows/lean-ci.yml/badge.svg)](https://github.com/Quantum4242/anisotropic-flatband-cls/actions/workflows/lean-ci.yml)
 
 **Version:** 0.1.0  
 **Project type:** small, self-contained mathematical-physics / Lean 4 project  
