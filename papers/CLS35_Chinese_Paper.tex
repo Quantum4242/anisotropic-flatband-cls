@@ -1,0 +1,325 @@
+\documentclass[UTF8,fontset=none,11pt]{ctexart}
+\setCJKmainfont[ItalicFont={Noto Serif CJK SC},ItalicFeatures={FakeSlant=0.15}]{Noto Serif CJK SC}
+\setCJKsansfont{Noto Sans CJK SC}
+\setCJKmonofont{Noto Sans Mono CJK SC}
+\usepackage[a4paper,margin=25mm,headheight=14pt]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb,amsthm,mathtools,graphicx,booktabs,array}
+\usepackage{fancyhdr,hyperref,microtype}
+\hypersetup{hidelinks}
+\pagestyle{fancy}\fancyhf{}\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\fancyhead[L]{\small 各向异性晶格中的紧致局域态}\fancyhead[R]{\small 研究预印本 v0.1.0}
+\newtheorem{theorem}{定理}
+\newtheorem{proposition}[theorem]{命题}
+\renewcommand{\proofname}{证明}
+\title{\vspace{-1.2em}\bfseries 反 PT 对称各向异性晶格中的\\35 格点零能紧致局域态}
+\author{}\date{2026 年 11 月 30 日 \quad $\cdot$ \quad 研究预印本 v0.1.0}
+\begin{document}\maketitle
+\begin{center}\small AI 辅助研究稿；核心构造已通过 Lean 4 形式化验证。\end{center}
+\begin{abstract}
+本文构造一个反 PT 对称的二维标量紧束缚模型，使其零能本征态在完整实空间中恰有35个非零格点。在位势为实奇函数，零能共振层为 $z=0,\pm3$；跃迁核实且反演对称，场方向仅有奇位移，绝对可和且具有无限支撑，其非零位移生成整个二维晶格。利用 Laurent 多项式恒等式与对角占优的 Neumann 级数，严格证明无限晶格上的本征方程。部分 Fourier 变换进一步给出每个横向动量的非零零能本征态。有限程障碍与唯一共振层不存在性判据表明，多共振层和无限程跃迁在此构造中发挥关键作用。核心实空间构造及其结构性质已通过 Lean 4 形式化验证。
+\end{abstract}
+
+\noindent\textbf{关键词：}紧致局域态；平带；反 PT 对称；各向异性势场；无限程跃迁；卷积方程；Lean~4。
+
+\section{引言与主要结论}
+Mallick 和 Andreanov 在 Bravais 晶格上研究沿一个方向变化、横向保持平移不变的在位势，利用反 PT 反对称性构造 $E=0$ 平带~\cite{Mallick2025}。受 Wannier--Stark 平带中无紧致局域态（compact localized states, CLS）的结论启发~\cite{Mallick2021}，他们猜想所研究的平带不具有 CLS。
+
+本文在文献~\cite{Mallick2025} 的广义对称性约束模型类中给出显式反例。模型采用一个具有三个零能共振层的奇势场以及绝对可和的无限程跃迁核。本文同时证明有限程障碍与唯一共振层障碍，说明本构造为何能够实现紧致局域态。
+
+\begin{theorem}[35 格点构造]\label{thm:main}
+存在实奇在位势 $V(z)$ 和跃迁核 $t\in\ell^1(\Z^2)$，使得 $t$ 为实偶函数，在第一坐标为偶数时为零，具有无限支撑，且 $\langle\operatorname{supp}t\rangle=\Z^2$。相应标量紧束缚哈密顿量存在满足 $H\psi=0$、$|\operatorname{supp}\psi|=35$ 的本征态。此外，对每个横向动量 $k$，部分 Fourier 变换得到的纤维哈密顿量具有非零零能本征态。
+\end{theorem}
+
+\section{模型与反 PT 对称约束}
+取二维整数晶格 $\mathbb Z^2$，采用坐标
+\[
+z=n_1+n_2,\qquad \eta=n_2.
+\]
+映射 $(n_1,n_2)\leftrightarrow(z,\eta)$ 是 $\mathbb Z^2$ 上的双射。为便于证明，将本征方程写为卷积形式
+\begin{equation}
+(H\psi)(x)=V(z)\psi(x)+\sum_{r\in\mathbb Z^2}t(x-r)\psi(r).
+\label{eq:H}
+\end{equation}
+文献~\cite{Mallick2025} 采用的跃迁项为 $-J(\ell)\psi(x+\ell)$。本构造的 $t$ 为实偶函数，因此取 $J(\ell)=-t(\ell)$ 后，两种写法完全一致。
+
+在 $\ell^2(\Z^2)$ 上取自然定义域 $\mathcal D(V)=\{f:Vf\in\ell^2\}$。实乘法算符 $V$ 自伴，而 $t\in\ell^1$ 与厄米条件保证卷积项为有界自伴算符，因此 $H$ 在此定义域上自伴。有限支撑态属于该定义域。
+
+在位势定义为
+\begin{equation}
+V(z)=
+\begin{cases}
+-\frac23,&z=1,\\
+ \frac23,&z=-1,\\
+-1,&z=2,\\
+ 1,&z=-2,\\
+100+z^2,&z\geq4,\\
+-(100+z^2),&z\leq-4,\\
+0,&z\in\{0,\pm3\}.
+\end{cases}
+\label{eq:potential}
+\end{equation}
+该势场为实奇函数 $V(-z)=-V(z)$。在 $E=0$ 时，共振层恰为 $z=0,\pm3$。
+
+跃迁核满足
+\[
+t(-x)=t(x)\in\mathbb R,\qquad
+t(z,\eta)=0\quad(z\text{ 为偶数}).
+\]
+因此，$J=-t$ 满足文献~\cite{Mallick2025} 中的反 PT 约束
+\begin{equation}
+[J(-\ell)]^*=-(-1)^{\ell_z}J(\ell).
+\label{eq:antiPT}
+\end{equation}
+当 $\ell_z$ 为奇数时，该关系退化为厄米性条件；当 $\ell_z$ 为偶数时，跃迁振幅两侧均为零。
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.68\linewidth]{figures/potential-zh.pdf}
+\caption{奇的分段在位势。三个零能共振层为 $z=0$ 和 $z=\pm3$。}
+\label{fig:potential}
+\end{figure}
+
+\section{35 格点紧致局域态}
+定义整数值有限支撑函数 $p:\mathbb Z^2\to\mathbb Z$，其数值见表~\ref{tab:p}，并令 $\psi=3p$。其支撑集为
+\[
+S=\{(z,\eta)\in\Z^2: |z|\le3,\ |\eta|\le r_z\},\qquad r_0=2,\quad r_z=|z|\ (z\ne0).
+\]
+各层格点数依次为 $7,5,3,5,3,5,7$，因此 $|S|=35$。表中支撑集内的每个数值均非零，支撑集外 $p$ 恒为零。
+
+为了给出紧凑的解析构造，令 $X,Y$ 分别记录 $z,\eta$ 方向的位移。定义 Laurent 多项式
+\begin{align}
+L&=20000,\qquad A(Y)=19998+Y+Y^{-1},\\
+P(X,Y)&=2A^3(X^3-X^{-3})+2LA^2(X^2+X^{-2})\notag\\
+&\quad+3L^2A(X-X^{-1})+L(3L^2+2A^2),\label{eq:P}\\
+D(X,Y)&=\tfrac32L^2+A^2(1+X^2+X^{-2}),\label{eq:D}\\
+N(X,Y)&=LA(X+X^{-1}).\label{eq:N}
+\end{align}
+其中 $p(z,\eta)=[X^zY^\eta]P$；$D$ 和 $N$ 的系数分别给出下节的完整分母核与源项。
+\begin{table}[ht]
+\centering\small
+\caption{整数振幅 $p(z,\eta)$ 的精确值；负 $\eta$ 由 $p(z,-\eta)=p(z,\eta)$ 得到。}\label{tab:p}
+\begin{tabular}{rrrrr}\toprule
+$z\backslash\eta$ & $0$ & $1$ & $2$ & $3$\\\midrule
+$-3$ & $-15995200719960$ & $-2399520030$ & $-119988$ & $-2$\\
+$-2$ & $15996800240000$ & $1599840000$ & $40000$ & $0$\\
+$-1$ & $-23997600000000$ & $-1200000000$ & $0$ & $0$\\
+$0$ & $39996800240000$ & $1599840000$ & $40000$ & $0$\\
+$1$ & $23997600000000$ & $1200000000$ & $0$ & $0$\\
+$2$ & $15996800240000$ & $1599840000$ & $40000$ & $0$\\
+$3$ & $15995200719960$ & $2399520030$ & $119988$ & $2$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.55\linewidth]{figures/support35-zh.pdf}
+\caption{紧致局域态的精确实空间支撑 $S$。每个方格表示一个非零格点振幅。}
+\label{fig:support}
+\end{figure}
+
+\section{无限程跃迁核的构造}
+首先定义有限支撑的非对角分母核 $d$ 和源项 $n$。令
+\[
+d_0=999\,920\,006.
+\]
+非对角支撑 $B$ 包含14个格点，分为
+\[
+\begin{aligned}
+B_1&=\{(\pm2,\pm2),(0,\pm2)\},\\
+B_2&=\{(\pm2,\pm1),(0,\pm1)\},\\
+B_3&=\{(\pm2,0)\}.
+\end{aligned}
+\]
+在 $B_1$ 上 $d(b)=1$，在 $B_2$ 上 $d(b)=39\,996$，在 $B_3$ 上 $d(b)=399\,920\,006$。因此
+\[
+\sum_{b\in B}|d(b)|
+=6+6(39\,996)+2(399\,920\,006)
+=800\,079\,994.
+\]
+源项 $n$ 的支撑由六个格点组成：
+\[
+n(\pm1,\pm1)=20\,000,\qquad n(\pm1,0)=399\,960\,000.
+\]
+跃迁核 $t$ 定义为
+\begin{equation}
+d_0t(x)+\sum_{b\in B}d(b)t(x-b)=n(x),
+\qquad x\in\mathbb Z^2.
+\label{eq:denom}
+\end{equation}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.55\linewidth]{figures/denominator_support-zh.pdf}
+\caption{非对角分母核的支撑及系数类别；图中未画出中心对角系数 $d_0$。}
+\label{fig:denominator}
+\end{figure}
+
+\subsection{Neumann 级数与绝对可和性}
+令 $b=n/d_0$、$c=-d/d_0$，则分母方程化为 $t=b+c*t$，其中 $*$ 表示晶格卷积。其系数范数为
+\[
+\|c\|_{\ell^1}
+=\frac{800\,079\,994}{999\,920\,006}
+\approx0.8001440007<0.9<1.
+\]
+因此 Neumann 级数
+\[
+t=\sum_{m=0}^{\infty}c^{*m}*b
+\]
+收敛。形式化证明采用 $\|b\|_\infty\leq1$、$\|b\|_1\leq6$ 及压缩因子 $0.9$，得到
+\[
+\|t\|_\infty\leq10,\qquad \|t\|_1\leq60.
+\]
+特别地，$t\in\ell^1(\mathbb Z^2)$，因此跃迁卷积算符在 $\ell^2(\mathbb Z^2)$ 上有界。
+
+\section{精确本征方程}
+令 $q=V\psi$。整数表 $p,q,d,n$ 满足精确卷积恒等式
+\begin{equation}
+d_0q+d*q+\psi*n=0.
+\label{eq:certificate}
+\end{equation}
+事实上，$q=V\psi$ 的 Laurent 多项式为 $Q$。直接展开得
+\begin{align}
+Q(X,Y)&=6LA^2(X^{-2}-X^2)-6L^2A(X+X^{-1}),\\
+D(X,Y)Q(X,Y)+3P(X,Y)N(X,Y)&=0.\label{eq:polyidentity}
+\end{align}
+该恒等式在所有 $x\in\mathbb Z^2$ 上成立。形式化证明在有限区域 $-5\leq z,\eta\leq5$ 内通过精确整数计算验证，并利用各项支撑范围证明该区域之外所有项均为零。整个证明不使用浮点数。
+
+另一方面，分母方程给出 $d_0t+d*t=n$。结合式~\eqref{eq:certificate} 以及卷积的结合律、交换律，得到
+\[
+(d_0I+d*)(q+\psi*t)=0.
+\]
+由于 $\|d\|_1<d_0$，算子 $d_0I+d*$ 在有界函数空间上是单射。事实上，若 $d_0f+d*f=0$，则
+\[
+\|f\|_\infty\leq\frac{\|d\|_1}{d_0}\|f\|_\infty,
+\]
+从而 $f=0$。因此 $q+\psi*t=0$，即
+\begin{equation}
+V(z)\psi(x)+\sum_{r\in S}t(x-r)\psi(r)=0,
+\qquad x\in\mathbb Z^2.
+\label{eq:eigen}
+\end{equation}
+这就是完整实空间中的零能本征方程。由于 $\psi$ 的精确支撑为 $S$，故得到一个具有35个非零格点的非零紧致局域本征态。
+
+\section{跃迁核的性质}
+\subsection{实性、反演对称性与场方向奇跃迁}
+分母系数与源项均为实数且关于反演对称。由于对角系数大于非对角系数的 $\ell^1$ 范数，分母方程的有界解唯一。分别将复共轭函数和反演函数代入方程，并利用唯一性，可得
+\[
+t(x)\in\mathbb R,\qquad t(-x)=t(x).
+\]
+非对角分母支撑中所有点的第一坐标均为偶数，而源项支撑的第一坐标均为奇数。将有界解按 $z$ 的奇偶性分解，再利用同一个占优单射估计，可得
+\[
+t(z,\eta)=0\quad(z\text{ 为偶数}).
+\]
+因此，构造的跃迁核严格满足反 PT 对称所要求的场方向奇跃迁规则。
+
+\subsection{无限支撑}
+该跃迁核具有无限多个非零系数。反设其支撑有限。由反演对称性，可选取一个非零支撑点 $x$，使其第一坐标非负，并先在 $z$ 方向、再在 $\eta$ 方向达到最大值。在 $y=x+(2,2)$ 处考察分母方程。此时源项 $n(y)=0$；除 $b=(2,2)$ 外，其余非对角项都取到所选极值支撑点之外的函数值，因而全部为零。于是只剩
+\[
+d(2,2)t(x)=0,
+\]
+与 $d(2,2)=1$、$t(x)\neq0$ 矛盾。
+
+\subsection{跃迁支撑的二维连通性}
+令 $H$ 为所有非零跃迁位移生成的加法子群。由于 $t$ 绝对可和，可以对分母方程在整个晶格上求和。利用分母总质量 $1\,800\,000\,000$ 与源项总质量 $800\,000\,000$，得到
+\[
+\sum_{x\in\mathbb Z^2}t(x)=\frac49.
+\]
+更一般地，对于任何有界且在所有非零跃迁位移平移下保持不变的整数值掩码 $m$，求和得到质量平衡恒等式
+\[
+9\sum_{x\in\operatorname{supp}n}n(x)m(x)
+=
+4\sum_{b\in\{0\}\cup B}D(b)m(b),
+\]
+其中 $D(0)=d_0$、$D(b)=d(b)$。取 $m=\mathbf1_H$。若 $(1,0)\notin H$，则 $(-1,0)\notin H$，分子质量至多为 $80000$，而分母质量至少为 $d_0$（原点属于 $H$）。这与 $9\cdot80000<4d_0$ 矛盾。因此 $\Z\times\{0\}\subset H$。
+
+再假设 $(0,1)\notin H$，取 $m=\mathbf1_{(0,1)+H}$，记 $w_j=m(0,j)$。此时 $m(z,j)=w_j$，$w_0=0$、$w_1=1$ 且 $w_j\ge0$。按第二坐标汇总分母及源项，质量平衡式变为
+\begin{equation}
+360000(w_{-1}+1)=479952(w_{-1}+1)+12(w_{-2}+w_2),
+\end{equation}
+右侧严格大于左侧，矛盾。因此 $(0,1)\in H$，从而 $H=\Z^2$。结合跃迁的反演对称性，整个跃迁图连通。
+
+\section{平带解释与无 CLS 判据}
+\subsection{完整实空间态给出每个横向动量的零能态}
+哈密顿量沿 $\eta$ 方向平移不变。定义部分 Fourier 变换
+\[
+\widehat\psi_k(z)=\sum_{\eta\in\mathbb Z}\psi(z,\eta)e^{-ik\eta},
+\qquad k\in[-\pi,\pi].
+\]
+定义 $t_k(j)=\sum_{\eta}t(j,\eta)e^{-ik\eta}$，绝对可和性保证 $\|t_k\|_1\le\|t\|_1$。将实空间逐点本征方程乘以 $e^{-ik\eta}$ 后求和，绝对收敛保证求和换序成立，因此
+\begin{equation}
+V(z)\widehat\psi_k(z)+\sum_{j\in\Z}t_k(z-j)\widehat\psi_k(j)=0.
+\end{equation}
+由式~\eqref{eq:P} 的中心层系数直接得到
+\begin{equation}
+\widehat\psi_k(0)=3L(3L^2+2A_k^2)>0,\quad A_k=19998+2\cos k.
+\end{equation}
+所以每个横向动量纤维都具有非零零能本征矢量。该构造不仅给出横向 Brillouin 区上恒定的 $E=0$ 平带本征值，还给出完整二维实空间中的紧致局域本征函数。
+
+\subsection{特殊动量 $k=\pi$ 的区别}
+文献~\cite{Mallick2025} 的 $(1,1)$ 最近邻模型中，公式（12）包含因子 $1+e^{ikl}$；当 $k=\pi$ 时，Bloch 纤维中的跃迁项完全抵消。该固定动量纤维的本征矢量在 $z$ 坐标上是紧致的，但单个 Bloch 动量态沿横向 $\eta$ 方向是延展的，因此它不是 $\mathbb Z^2$ 上有限支撑的实空间本征态。本文构造则不同：$\psi$ 在两个实空间坐标上均有限支撑，且恰有35个非零格点。
+
+\subsection{有限程跃迁障碍}
+\begin{proposition}[有限程障碍] 设 $A\subset\mathbb Z^d$ 是有限、非空且不含零位移的跃迁集合，并假设每个 $t(a)$ 均非零。对任意在位势 $V$ 和任意本征值 $E$，对应的标量紧束缚方程不存在非零有限支撑本征函数。
+
+\end{proposition}\begin{proof} 选取平移不变的字典序（必要时取其反向），使 $A$ 中存在严格正的最大跃迁位移 $a_0$。令 $x_0$ 为 $\psi$ 有限支撑 $S$ 的最大点，并令 $y=x_0+a_0$。则 $y\notin S$。对任意 $a\neq a_0$，点 $y-a$ 严格大于 $x_0$，因此 $\psi(y-a)=0$。将 $y$ 代入本征方程，只剩 $t(a_0)\psi(x_0)=0$，矛盾。该证明已形式化为 \texttt{NoCLS.no\_compact\_eigenstate}。\end{proof}
+
+因此，35格点构造必然需要无限程跃迁。绝对可和条件则保证无限程跃迁算符仍具有良好的有界性。
+
+\subsection{唯一共振层障碍与三个共振层的作用}
+\begin{proposition}[唯一共振层] 设 $t\in\ell^1(\mathbb Z^d)$ 且 $t$ 非零，并且对于某个奇偶同态 $p:\mathbb Z^d\to\mathbb Z_2$，当 $p(a)=0$ 时 $t(a)=0$。若有限支撑本征态对应的势场为 $W(l(x))$，其中 $l:\Z^d\to\Z$ 为加法同态，且方程 $W(z)=E$ 只有唯一整数解 $z_0$，则不存在非零有限支撑本征态。
+
+\end{proposition}
+\begin{proof}
+记 $S$ 为精确支撑，$s(x)=(-1)^{p(x)}$。选择支撑的最高层（或最低层）中的一个暴露点 $x$，即 $2x-r\in S$ 且 $r\in S$ 蕴含 $r=x$；这样的点可由对层坐标再作一般位置的线性微扰得到。考虑
+\begin{equation}
+F=\sum_{r,u\in S}s(r)\psi(r)t(2x-r-u)\psi(u).
+\end{equation}
+若 $p(r)=p(u)$，跃迁系数为零；否则 $s(r)+s(u)=0$，交换 $r,u$ 后两项相消。因此 $F=0$。代入本征方程，暴露点条件使双重求和化为 $F=s(x)(E-W(l(x)))\psi(x)^2$，故 $W(l(x))=E$。最高层和最低层均共振，唯一共振条件使两层重合。
+
+所以 $S$ 上恒有 $l(x)=z_0$。本征方程给出 $t*\psi$ 在所有位置均为零。转到 Fourier 空间后，$t$ 的连续 Fourier 符号与 $\psi$ 的有限 Fourier 多项式乘积恒为零。由于 $t$ 非零，其连续符号在某个开集上非零；有限 Fourier 多项式的解析性迫使其恒为零，从而得到矛盾。该结果形式化为 \texttt{CLSFourier.no\_cls\_unique\_resonance}。
+
+\end{proof}
+
+本文势场在 $E=0$ 时有 $z=0,\pm3$ 三个共振层，因此不满足唯一共振层假设。该构造表明，在反 PT 奇跃迁规则下，多共振层可以支持紧致局域态。
+
+\subsection{与 Wannier--Stark 平带的关系}
+Mallick 等证明了 Bravais 晶格 Wannier--Stark 平带不存在 CLS，并得到具有阶乘级局域性的非紧致本征态~\cite{Mallick2021}。其论证基于线性直流势场的生成函数。本文模型采用非线性的分段奇势场，并专门构造了无限程 $\ell^1$ 跃迁核。本文给出的唯一共振层判据提供了另一类势场下的无 CLS 障碍，而三共振层构造则位于该判据的适用范围之外。
+
+\section{Lean 4 形式化}
+使用 Lean 4~\cite{Lean4} 对核心证明进行内核检验。
+整合主定理为
+\begin{center}\small\texttt{CLSRelease.connected\_35\_site\_counterexample}\end{center}它同时给出精确35格点本征态、绝对可和的无限程跃迁核、场方向奇跃迁规则、厄米性以及完整晶格连通性。核心形式化还包括有限程障碍、共振层引理、卷积传递论证和 Fourier 符号单射性。
+
+Lean 在线编译的公理审计显示，整合主定理的公理依赖仅为 \texttt{propext}、\texttt{Classical.choice} 和 \texttt{Quot.sound}；审计中未出现 \texttt{sorryAx} 或项目自定义公理。完整实空间主定理已通过在线编译；全动量结论为本文的解析推论。完整模块源码和在线单文件版本均随项目提供。
+
+\section{结论}
+本文在反 PT 对称各向异性紧束缚模型中构造了一个完整实空间零能紧致局域态，其支撑恰含35个格点。跃迁核为实函数、具有反演对称性、在场方向只允许奇位移、绝对可和、具有无限支撑，且非零跃迁位移生成整个二维晶格。构造依赖有限卷积恒等式与对角占优的 Neumann 级数方程。该结果为文献~\cite{Mallick2025} 所讨论的广义对称性约束模型类提供了一个具体 CLS 反例；文献中数值研究的特定势场仍是不同的具体问题。
+
+\begin{thebibliography}{9}
+\bibitem{Mallick2025}
+A. Mallick and A. Andreanov,
+``Flat bands in tight-binding lattices with anisotropic potentials,''
+\emph{Phys. Rev. B} \textbf{111}, 014201 (2025).
+doi: \href{https://doi.org/10.1103/PhysRevB.111.014201}{10.1103/PhysRevB.111.014201}。
+
+\bibitem{Mallick2021}
+A. Mallick, N. Chang, W. Maimaiti, S. Flach, and A. Andreanov,
+``Wannier-Stark flatbands in Bravais lattices,''
+\emph{Phys. Rev. Research} \textbf{3}, 013174 (2021).
+doi: \href{https://doi.org/10.1103/PhysRevResearch.3.013174}{10.1103/PhysRevResearch.3.013174}。
+
+\bibitem{Lean4}
+L. de Moura and S. Ullrich,
+``The Lean 4 Theorem Prover and Programming Language,''
+in \emph{Automated Deduction -- CADE 28}, LNCS 12699, pp. 625--635 (2021).
+doi: \href{https://doi.org/10.1007/978-3-030-79876-5_37}{10.1007/978-3-030-79876-5\_37}。
+\end{thebibliography}
+\end{document}

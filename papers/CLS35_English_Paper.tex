@@ -1,0 +1,327 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm,headheight=14pt]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb,amsthm,mathtools,graphicx,booktabs,array}
+\usepackage{fancyhdr,hyperref,microtype}
+\hypersetup{hidelinks}
+\pagestyle{fancy}\fancyhf{}\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\fancyhead[L]{\small Compact states in anisotropic lattices}\fancyhead[R]{\small Research preprint v0.1.0}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{\vspace{-1.2em}\bfseries A 35-Site Compact Zero-Energy State\\in an Anti-PT-Symmetric Anisotropic Lattice}
+\author{}\date{30 November 2026 \quad $\cdot$ \quad Research preprint v0.1.0}
+\begin{document}\maketitle
+\begin{center}\small AI-assisted research manuscript; core construction verified in Lean 4.\end{center}
+\begin{abstract}
+We construct an anti-PT-symmetric scalar tight-binding model on $\mathbb Z^2$ with a zero-energy eigenstate supported on exactly 35 real-space sites. The real odd onsite potential has three resonant layers, $z=0,\pm3$. The hopping kernel is real, inversion symmetric, restricted to odd field-direction displacements, absolutely summable and infinite range, and its support generates the full lattice. A Laurent polynomial identity and a diagonally dominant Neumann series yield the exact eigen-equation on the infinite lattice. Partial Fourier transformation gives a nonzero zero-energy eigenvector at every transverse momentum. Finite-range and unique-resonance obstructions explain the role of infinite-range hopping and multiple resonant layers. The core real-space construction and its structural properties have been verified in Lean~4.
+\end{abstract}
+
+\noindent\textbf{Keywords:} compact localized state; flat band; anti-PT symmetry; anisotropic potential; infinite-range hopping; convolution equation; Lean~4.
+
+\section{Introduction and statement of results}
+Mallick and Andreanov constructed $E=0$ flat bands on Bravais lattices with an anisotropic onsite potential and anti-PT antisymmetry~\cite{Mallick2025}. Motivated by the absence of compact localized states (CLSs) in Wannier--Stark flat bands~\cite{Mallick2021}, they conjectured that the flat bands under consideration do not host CLSs.
+
+We construct an explicit counterexample within the broad symmetry-constrained class of~\cite{Mallick2025}, using an odd potential with three resonant layers and an absolutely summable infinite-range hopping kernel. Two complementary no-CLS obstructions explain why the construction is possible.
+
+\begin{theorem}[35-site construction]\label{thm:main}
+There exist a real odd onsite potential $V(z)$ and a kernel $t\in\ell^1(\Z^2)$ such that $t$ is real and inversion symmetric, vanishes on even first-coordinate displacements, has infinite support, and $\langle\operatorname{supp}t\rangle=\Z^2$. The corresponding scalar tight-binding Hamiltonian has an eigenstate satisfying $H\psi=0$ and $|\operatorname{supp}\psi|=35$. Moreover, each transverse Bloch fibre has a nonzero zero-energy eigenvector.
+\end{theorem}
+
+\section{Model and anti-PT constraint}
+We use integer coordinates $x=(z,\eta)$, where
+\[
+z=n_1+n_2,\qquad \eta=n_2.
+\]
+The map $(n_1,n_2)\leftrightarrow(z,\eta)$ is a bijection of $\mathbb Z^2$. We write the eigen-equation in convolution form,
+\begin{equation}
+(H\psi)(x)=V(z)\psi(x)+\sum_{r\in\mathbb Z^2}t(x-r)\psi(r).
+\label{eq:H}
+\end{equation}
+In the hopping convention of~\cite{Mallick2025}, the Hamiltonian contains $-J(\ell)\psi(x+\ell)$. The constructed kernel $t$ is real and inversion symmetric, so $J(\ell)=-t(\ell)$ gives the same pointwise equation.
+
+On $\ell^2(\Z^2)$ use the natural domain $\mathcal D(V)=\{f\in\ell^2:Vf\in\ell^2\}$. Real multiplication by $V$ is self-adjoint, and the $\ell^1$ Hermitian convolution is bounded self-adjoint. Their sum is self-adjoint on this domain, which contains every finitely supported state.
+
+The on-site potential is
+\begin{equation}
+V(z)=
+\begin{cases}
+-\frac23,&z=1,\\
+ \frac23,&z=-1,\\
+-1,&z=2,\\
+ 1,&z=-2,\\
+100+z^2,&z\geq4,\\
+-(100+z^2),&z\leq-4,\\
+0,&z\in\{0,\pm3\}.
+\end{cases}
+\label{eq:potential}
+\end{equation}
+It is real and odd: $V(-z)=-V(z)$. At energy $E=0$, the resonant layers are exactly $z=0,\pm3$.
+
+The hopping kernel obeys
+\[
+t(-x)=t(x)\in\mathbb R,\qquad
+t(z,\eta)=0\quad\text{if }z\text{ is even}.
+\]
+Consequently, $J=-t$ satisfies the anti-PT constraint of~\cite{Mallick2025},
+\begin{equation}
+[J(-\ell)]^*=-(-1)^{\ell_z}J(\ell).
+\label{eq:antiPT}
+\end{equation}
+For odd $\ell_z$ this reduces to Hermiticity; for even $\ell_z$ both hopping amplitudes vanish.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.68\linewidth]{figures/potential.pdf}
+\caption{The odd piecewise potential. The three zero-energy resonant layers are $z=0$ and $z=\pm3$.}
+\label{fig:potential}
+\end{figure}
+
+\section{The 35-site compact state}
+Let $p:\mathbb Z^2\to\mathbb Z$ be the finite integer-valued table in Table~\ref{tab:p}, and define $\psi=3p$. Its support is
+\[
+S=\bigcup_{z=-3}^{3}\{z\}\times I_z,
+\quad
+(I_{-3},\ldots,I_3)=([-3,3],[-2,2],[-1,1],[-2,2],[-1,1],[-2,2],[-3,3])\cap\mathbb Z.
+\]
+The row cardinalities are $7,5,3,5,3,5,7$, so $|S|=35$. Every entry in the displayed support is nonzero, and $p$ vanishes outside $S$.
+
+For a compact analytic description, let $X,Y$ record displacements in the $z$ and $\eta$ directions. Define the Laurent polynomials
+\begin{align}
+L&=20000,\qquad A(Y)=19998+Y+Y^{-1},\\
+P(X,Y)&=2A^3(X^3-X^{-3})+2LA^2(X^2+X^{-2})\notag\\
+&\quad+3L^2A(X-X^{-1})+L(3L^2+2A^2),\label{eq:P}\\
+D(X,Y)&=\tfrac32L^2+A^2(1+X^2+X^{-2}),\label{eq:D}\\
+N(X,Y)&=LA(X+X^{-1}).\label{eq:N}
+\end{align}
+Here $p(z,\eta)=[X^zY^\eta]P$; the coefficients of $D$ and $N$ give the full denominator and source in the next section.
+\begin{table}[ht]
+\centering\small
+\caption{Exact integer amplitudes $p(z,\eta)$; the negative-$\eta$ entries follow from $p(z,-\eta)=p(z,\eta)$.}\label{tab:p}
+\begin{tabular}{rrrrr}\toprule
+$z\backslash\eta$ & $0$ & $1$ & $2$ & $3$\\\midrule
+$-3$ & $-15995200719960$ & $-2399520030$ & $-119988$ & $-2$\\
+$-2$ & $15996800240000$ & $1599840000$ & $40000$ & $0$\\
+$-1$ & $-23997600000000$ & $-1200000000$ & $0$ & $0$\\
+$0$ & $39996800240000$ & $1599840000$ & $40000$ & $0$\\
+$1$ & $23997600000000$ & $1200000000$ & $0$ & $0$\\
+$2$ & $15996800240000$ & $1599840000$ & $40000$ & $0$\\
+$3$ & $15995200719960$ & $2399520030$ & $119988$ & $2$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.55\linewidth]{figures/support35.pdf}
+\caption{Exact real-space support $S$ of the compact state. Each square denotes one nonzero lattice amplitude.}
+\label{fig:support}
+\end{figure}
+
+\section{Construction of the infinite-range hopping kernel}
+We first define a finite off-diagonal denominator kernel $d$ and a finite source $n$. Set
+\[
+d_0=999\,920\,006.
+\]
+The off-diagonal support $B$ contains 14 sites, grouped as
+\[
+\begin{aligned}
+B_1&=\{(\pm2,\pm2),(0,\pm2)\},\\
+B_2&=\{(\pm2,\pm1),(0,\pm1)\},\\
+B_3&=\{(\pm2,0)\}.
+\end{aligned}
+\]
+The coefficient $d(b)$ equals $1$ on $B_1$, $39\,996$ on $B_2$, and $399\,920\,006$ on $B_3$. Thus
+\[
+\sum_{b\in B}|d(b)|
+=6+6(39\,996)+2(399\,920\,006)
+=800\,079\,994.
+\]
+The source $n$ is supported on six sites:
+\[
+n(\pm1,\pm1)=20\,000,\qquad n(\pm1,0)=399\,960\,000.
+\]
+The hopping kernel is the solution of
+\begin{equation}
+d_0t(x)+\sum_{b\in B}d(b)t(x-b)=n(x),
+\qquad x\in\mathbb Z^2.
+\label{eq:denom}
+\end{equation}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.55\linewidth]{figures/denominator_support.pdf}
+\caption{Support and coefficient classes of the off-diagonal denominator kernel. The central diagonal coefficient $d_0$ is not shown.}
+\label{fig:denominator}
+\end{figure}
+
+\subsection{Neumann-series existence and summability}
+Define $b=n/d_0$ and $c=-d/d_0$. Equation~\eqref{eq:denom} becomes
+\[
+t=b+c*t,
+\]
+where $*$ denotes lattice convolution. The coefficient norm is
+\[
+\|c\|_{\ell^1}
+=\frac{800\,079\,994}{999\,920\,006}
+\approx0.8001440007<0.9<1.
+\]
+The Neumann series
+\[
+t=\sum_{m=0}^{\infty}c^{*m}*b
+\]
+therefore converges. The formal proof uses $\|b\|_\infty\leq1$ and $\|b\|_1\leq6$, together with the contraction factor $0.9$. It gives
+\[
+\|t\|_\infty\leq10,\qquad \|t\|_1\leq60.
+\]
+In particular, $t\in\ell^1(\mathbb Z^2)$, so the hopping convolution is bounded on $\ell^2(\mathbb Z^2)$.
+
+\section{Exact eigen-equation}
+Let $q=V\psi$. The integer tables $p,q,d,n$ satisfy the exact convolution identity
+\begin{equation}
+d_0q+d*q+\psi*n=0.
+\label{eq:certificate}
+\end{equation}
+Indeed the Laurent polynomial of $q=V\psi$ is $Q$, and expansion gives
+\begin{align}
+Q(X,Y)&=6LA^2(X^{-2}-X^2)-6L^2A(X+X^{-1}),\\
+D(X,Y)Q(X,Y)+3P(X,Y)N(X,Y)&=0.\label{eq:polyidentity}
+\end{align}
+This identity holds at every $x\in\mathbb Z^2$. The formalization checks the finite box $-5\leq z,\eta\leq5$ by exact integer computation and proves that all terms vanish outside this box using the support bounds. No floating-point arithmetic is involved.
+
+On the other hand, the denominator equation gives $d_0t+d*t=n$. Combining it with~\eqref{eq:certificate}, and using associativity and commutativity of convolution, yields
+\[
+(d_0I+d*)(q+\psi*t)=0.
+\]
+The operator $d_0I+d*$ is injective on bounded functions because $\|d\|_1<d_0$. Indeed, if $d_0f+d*f=0$, then
+\[
+\|f\|_\infty\leq\frac{\|d\|_1}{d_0}\|f\|_\infty,
+\]
+which forces $f=0$. Hence $q+\psi*t=0$, or
+\begin{equation}
+V(z)\psi(x)+\sum_{r\in S}t(x-r)\psi(r)=0
+\qquad\text{for every }x\in\mathbb Z^2.
+\label{eq:eigen}
+\end{equation}
+This is the full real-space zero-energy eigen-equation. Since $\psi$ has exact support $S$, it is a nonzero compact localized eigenstate with $|S|=35$.
+
+\section{Properties of the hopping kernel}
+\subsection{Reality, inversion symmetry, and odd field displacement}
+The denominator coefficients and source are real and inversion symmetric. The bounded solution of~\eqref{eq:denom} is unique, because the diagonal coefficient dominates the off-diagonal $\ell^1$ norm. Applying uniqueness to the complex-conjugate and inverted solutions gives
+\[
+t(x)\in\mathbb R,\qquad t(-x)=t(x).
+\]
+All points in $B$ have even first coordinate, whereas all points in $\operatorname{supp}n$ have odd first coordinate. Splitting a bounded solution into its even-$z$ and odd-$z$ parts and using the same injectivity estimate shows that
+\[
+t(z,\eta)=0\quad\text{for even }z.
+\]
+Thus the constructed hopping has the odd field-direction selection rule required by the anti-PT constraint.
+
+\subsection{Infinite support}
+The kernel has infinitely many nonzero coefficients. Suppose instead that its support were finite. By inversion symmetry, choose a nonzero support point $x$ with $x_1\geq0$ that is maximal first in $z$ and then in $\eta$. Evaluate~\eqref{eq:denom} at $y=x+(2,2)$. The source vanishes at $y$. Every off-diagonal term except $b=(2,2)$ samples a point beyond the chosen extremal support point and is therefore zero. The remaining equation is
+\[
+d(2,2)t(x)=0,
+\]
+contradicting $d(2,2)=1$ and $t(x)\neq0$.
+
+\subsection{Connectivity of the hopping support}
+Let $H$ be the additive subgroup generated by $\{x:t(x)\neq0\}$. Absolute summability allows~\eqref{eq:denom} to be summed over the lattice. Since the total denominator mass is $1\,800\,000\,000$ and the source mass is $800\,000\,000$, one obtains
+\[
+\sum_{x\in\mathbb Z^2}t(x)=\frac49.
+\]
+More generally, for any bounded integer-valued mask $m$ invariant under translation by every nonzero hopping displacement, summation gives the mass-balance identity
+\[
+9\sum_{x\in\operatorname{supp}n}n(x)m(x)
+=
+4\sum_{b\in\{0\}\cup B}D(b)m(b),
+\]
+where $D(0)=d_0$ and $D(b)=d(b)$ for $b\in B$. Take $m=\mathbf1_H$. If $(1,0)\notin H$, then $(-1,0)\notin H$; the numerator mass is at most $80000$, whereas the denominator mass is at least $d_0$ since $0\in H$. This contradicts $9\cdot80000<4d_0$. Hence $\Z\times\{0\}\subset H$.
+
+Suppose next that $(0,1)\notin H$. Take $m=\mathbf1_{(0,1)+H}$ and write $w_j=m(0,j)$. Then $m(z,j)=w_j$, $w_0=0$, $w_1=1$, and $w_j\ge0$. Grouping the exact denominator and source weights by their second coordinate gives
+\begin{equation}
+360000(w_{-1}+1)=479952(w_{-1}+1)+12(w_{-2}+w_2),
+\end{equation}
+which is impossible, since the right-hand side is strictly larger. Thus $(0,1)\in H$, and $H=\Z^2$. Inversion symmetry of the hopping makes the corresponding undirected hopping graph connected.
+
+\section{Flat-band interpretation and no-CLS criteria}
+\subsection{Zero modes at every transverse momentum}
+The Hamiltonian is translation invariant in $\eta$. Define the partial Fourier transform
+\[
+\widehat\psi_k(z)=\sum_{\eta\in\mathbb Z}\psi(z,\eta)e^{-ik\eta},
+\qquad k\in[-\pi,\pi].
+\]
+Define $t_k(j)=\sum_{\eta}t(j,\eta)e^{-ik\eta}$. Absolute summability gives $\|t_k\|_1\le\|t\|_1$. Summing the pointwise eigen-equation against $e^{-ik\eta}$ is justified by absolute convergence, and yields
+\begin{equation}
+V(z)\widehat\psi_k(z)+\sum_{j\in\Z}t_k(z-j)\widehat\psi_k(j)=0.
+\end{equation}
+The central coefficient of \eqref{eq:P} gives
+\begin{equation}
+\widehat\psi_k(0)=3L(3L^2+2A_k^2)>0,\quad A_k=19998+2\cos k.
+\end{equation}
+Thus every transverse-momentum fibre has a nonzero zero-energy eigenvector. The construction therefore provides an $E=0$ flat eigenvalue across the transverse Brillouin zone, together with a compact eigenfunction in the complete two-dimensional real space.
+
+\subsection{The special momentum $k=\pi$}
+For the nearest-neighbour $(1,1)$ example, Eq.~(12) of~\cite{Mallick2025} contains the factor $1+e^{ikl}$; at $k=\pi$ the fibre hopping cancels. The resulting eigenvectors are compact in the $z$ coordinate of that fixed fibre, but a single Bloch momentum is extended along the transverse $\eta$ direction. It is therefore not a finite-support eigenfunction on $\mathbb Z^2$. The state constructed here is different: it has exactly 35 nonzero sites in both real-space coordinates.
+
+\subsection{Finite-range obstruction}
+\begin{proposition}[Finite-range obstruction] Let $A\subset\mathbb Z^d$ be a finite nonempty set of nonzero hopping displacements, with every hopping coefficient $t(a)$ nonzero. For any on-site potential $V$ and any eigenvalue $E$, the scalar equation with hopping support $A$ has no nonzero finitely supported eigenfunction.
+
+\end{proposition}\begin{proof} Choose a translation-invariant lexicographic order (or its reversal) for which $A$ has a strictly positive maximal displacement $a_0$. Let $x_0$ be the maximal point of the finite support $S$ of $\psi$ and put $y=x_0+a_0$. Then $y\notin S$. For every $a\neq a_0$ in $A$, the point $y-a$ lies strictly beyond $x_0$, so $\psi(y-a)=0$. The eigen-equation at $y$ reduces to $t(a_0)\psi(x_0)=0$, a contradiction. This proof is formalized as \texttt{NoCLS.no\_compact\_eigenstate}. \end{proof}
+
+The 35-site construction therefore necessarily uses infinite-range hopping. Its $\ell^1$ condition ensures that the infinite-range operator remains well controlled.
+
+\subsection{Unique-resonance obstruction and the role of three layers}
+\begin{proposition}[Unique resonance] Assume $t\in\ell^1(\mathbb Z^d)$ is nonzero and vanishes whenever a parity homomorphism $p:\mathbb Z^d\to\mathbb Z_2$ takes the value $0$. If a finitely supported eigenstate exists for a potential $W(l(x))$ with an additive map $l:\Z^d\to\Z$, and the equation $W(z)=E$ has exactly one integer solution $z_0$, then no such nonzero eigenstate exists.
+
+\end{proposition}
+\begin{proof}
+Write $S$ for the exact support and $s(x)=(-1)^{p(x)}$. Choose an exposed point $x$ in the highest (or lowest) occupied layer: $r,2x-r\in S$ implies $r=x$. A generic linear perturbation of the layer functional supplies such a point. Consider
+\begin{equation}
+F=\sum_{r,u\in S}s(r)\psi(r)t(2x-r-u)\psi(u).
+\end{equation}
+If $p(r)=p(u)$ the hopping coefficient vanishes; otherwise $s(r)+s(u)=0$, so interchanging $r,u$ cancels the pair. Hence $F=0$. Substitution of the eigen-equation and the exposed-point property reduces this to $F=s(x)(E-W(l(x)))\psi(x)^2$. Thus $W(l(x))=E$. Both extreme layers are resonant and the unique-resonance hypothesis makes them coincide.
+
+Thus $l(x)=z_0$ on $S$. The eigen-equation says that $t*\psi$ vanishes everywhere. In Fourier space, the product of the continuous symbol of $t$ and the finite Fourier polynomial of $\psi$ is zero. Since $t$ is nonzero, its continuous symbol is nonzero on an open set; analyticity of the finite Fourier polynomial forces it to vanish identically, a contradiction. This result is formalized in \texttt{CLSFourier.no\_cls\_unique\_resonance}.
+
+\end{proof}
+
+Our potential has three resonant layers at $E=0$, namely $z=0$ and $z=\pm3$. The unique-resonance hypothesis is therefore not satisfied. The construction demonstrates how multiple resonant layers can support a compact state even though the hopping obeys the anti-PT odd-displacement rule.
+
+\subsection{Relation to Wannier--Stark flat bands}
+Mallick \emph{et al.} proved the absence of CLSs for Wannier--Stark flat bands in Bravais lattices and obtained factorially localized, noncompact eigenstates~\cite{Mallick2021}. Their argument uses the generating function for a linear DC potential. The present model instead has a nonlinear, piecewise odd potential and a deliberately constructed infinite-range $\ell^1$ hopping kernel. The unique-resonance theorem above provides a complementary obstruction for a broader class of potentials, while the three-layer construction lies outside its hypotheses.
+
+\section{Lean 4 formalization}
+Lean 4~\cite{Lean4} is used for kernel-checked verification.
+The main theorem is
+\begin{center}\small\texttt{CLSRelease.connected\_35\_site\_counterexample}\end{center} It combines the exact 35-site eigenstate, the $\ell^1$ infinite-range hopping kernel, the odd-displacement rule, Hermiticity, and full-lattice connectivity. The core formalization also includes the finite-range obstruction, resonant-layer lemmas, the convolution transfer argument, and Fourier-symbol injectivity.
+
+The online Lean compilation of the integrated theorem reports the axiom dependencies \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}; no \texttt{sorryAx} or project-specific axiom appears in that audit. The all-momentum statement is an analytic consequence presented here, outside the audited Lean theorem. The modular source and one-file online version are included in the accompanying repository.
+
+\section{Conclusion}
+We have constructed a real-space compact zero-energy eigenstate with exactly 35 lattice sites in an anti-PT-symmetric anisotropic tight-binding model. The hopping kernel is real, inversion symmetric, odd in the field-direction displacement, absolutely summable, infinite range, and generates the full lattice. The construction is based on a finite exact convolution certificate and a diagonally dominant Neumann-series equation. It gives a concrete counterexample to a universal no-CLS statement over the full symmetry-constrained model class, while leaving the specific numerical potentials studied in~\cite{Mallick2025} as separate cases.
+
+\begin{thebibliography}{9}
+\bibitem{Mallick2025}
+A. Mallick and A. Andreanov,
+``Flat bands in tight-binding lattices with anisotropic potentials,''
+\emph{Phys. Rev. B} \textbf{111}, 014201 (2025).
+doi: \href{https://doi.org/10.1103/PhysRevB.111.014201}{10.1103/PhysRevB.111.014201}.
+
+\bibitem{Mallick2021}
+A. Mallick, N. Chang, W. Maimaiti, S. Flach, and A. Andreanov,
+``Wannier-Stark flatbands in Bravais lattices,''
+\emph{Phys. Rev. Research} \textbf{3}, 013174 (2021).
+doi: \href{https://doi.org/10.1103/PhysRevResearch.3.013174}{10.1103/PhysRevResearch.3.013174}.
+
+\bibitem{Lean4}
+L. de Moura and S. Ullrich,
+``The Lean 4 Theorem Prover and Programming Language,''
+in \emph{Automated Deduction -- CADE 28}, LNCS 12699, pp. 625--635 (2021).
+doi: \href{https://doi.org/10.1007/978-3-030-79876-5_37}{10.1007/978-3-030-79876-5\_37}.
+\end{thebibliography}
+\end{document}
